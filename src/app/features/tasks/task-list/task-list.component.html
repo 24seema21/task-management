@@ -1,0 +1,213 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1>Tasks</h1>
+      <p class="subtitle">View, filter and manage your work.</p>
+    </div>
+    <p-button label="New task" (onClick)="openCreate()">
+      <ng-template #icon><app-icon name="add" /></ng-template>
+    </p-button>
+  </header>
+
+  <ul class="stats" aria-label="Task summary">
+    <li class="stat">
+      <span class="stat-value">{{ stats().total }}</span>
+      <span class="stat-label">Total</span>
+    </li>
+    <li class="stat stat--progress">
+      <span class="stat-value">{{ stats().inProgress }}</span>
+      <span class="stat-label">In progress</span>
+    </li>
+    <li class="stat stat--done">
+      <span class="stat-value">{{ stats().completed }}</span>
+      <span class="stat-label">Completed</span>
+    </li>
+    <li class="stat stat--overdue">
+      <span class="stat-value">{{ stats().overdue }}</span>
+      <span class="stat-label">Overdue</span>
+    </li>
+  </ul>
+
+  <div class="toolbar">
+    <p-iconfield class="toolbar-search">
+      <p-inputicon><app-icon name="search" /></p-inputicon>
+      <input
+        pInputText
+        type="search"
+        placeholder="Search tasks by title…"
+        aria-label="Search tasks by title"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </p-iconfield>
+
+    <p-select
+      [options]="statusOptions"
+      [ngModel]="filter().status"
+      (ngModelChange)="onStatusFilter($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="All statuses"
+      ariaLabel="Filter by status"
+      styleClass="toolbar-select"
+      [showClear]="true"
+    />
+
+    <p-select
+      [options]="priorityOptions"
+      [ngModel]="filter().priority"
+      (ngModelChange)="onPriorityFilter($event)"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="All priorities"
+      ariaLabel="Filter by priority"
+      styleClass="toolbar-select"
+      [showClear]="true"
+    />
+
+    <p-button
+      label="Clear filters"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="!hasActiveFilter()"
+      ariaLabel="Clear all filters"
+      (onClick)="clearFilters()"
+    >
+      <ng-template #icon><app-icon name="filter_alt_off" /></ng-template>
+    </p-button>
+  </div>
+
+  @if (editTargetMissing()) {
+    <p-message severity="warn" styleClass="block-message">
+      That task no longer exists. It may have been deleted.
+    </p-message>
+  }
+
+  @if (error()) {
+    <div class="error-state" role="alert">
+      <p-message severity="error" styleClass="block-message">{{ error() }}</p-message>
+      <p-button label="Try again" (onClick)="retry()">
+        <ng-template #icon><app-icon name="refresh" /></ng-template>
+      </p-button>
+    </div>
+  } @else if (loading() && tasks().length === 0) {
+    <div class="skeleton-list" role="status" aria-live="polite">
+      <span class="visually-hidden">Loading tasks…</span>
+      @for (row of skeletonRows; track $index) {
+        <p-skeleton height="3rem" styleClass="skeleton-row" />
+      }
+    </div>
+  } @else {
+    <p-table
+      [value]="tasks()"
+      [lazy]="true"
+      [lazyLoadOnInit]="false"
+      (onLazyLoad)="onLazyLoad($event)"
+      [paginator]="true"
+      [rows]="pageSize()"
+      [first]="first()"
+      [totalRecords]="total()"
+      [rowsPerPageOptions]="pageSizeOptions"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first}–{last} of {totalRecords} tasks"
+      [sortField]="sort().field"
+      [sortOrder]="sortOrder()"
+      [loading]="loading()"
+      [rowHover]="true"
+      dataKey="id"
+      styleClass="p-datatable-sm"
+      responsiveLayout="scroll"
+    >
+      <ng-template #header>
+        <tr>
+          <th scope="col" pSortableColumn="title">Title <p-sorticon field="title" /></th>
+          <th scope="col" pSortableColumn="status">Status <p-sorticon field="status" /></th>
+          <th scope="col" pSortableColumn="priority">Priority <p-sorticon field="priority" /></th>
+          <th scope="col" pSortableColumn="dueDate">Due date <p-sorticon field="dueDate" /></th>
+          <th scope="col" class="col-actions">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template #body let-task>
+        <tr [class.row--overdue]="task | isOverdue" data-testid="task-row">
+          <td>
+            <span class="task-title">{{ task.title }}</span>
+            @if (task.description) {
+              <span class="task-description">{{ task.description }}</span>
+            }
+          </td>
+          <td>
+            <p-tag [value]="statusLabel(task.status)" [severity]="statusSeverity(task.status)" />
+          </td>
+          <td>
+            <p-tag
+              [value]="priorityLabel(task.priority)"
+              [severity]="prioritySeverity(task.priority)"
+            />
+          </td>
+          <td>
+            <span class="due-date">{{ task.dueDate | date: 'mediumDate' }}</span>
+            @if (task | isOverdue) {
+              <span class="overdue-badge" data-testid="overdue-badge">Overdue</span>
+            }
+          </td>
+          <td class="col-actions">
+            <p-button
+              severity="secondary"
+              [text]="true"
+              [rounded]="true"
+              ariaLabel="Edit {{ task.title }}"
+              (onClick)="openEdit(task)"
+            >
+              <ng-template #icon><app-icon name="edit" /></ng-template>
+            </p-button>
+            <p-button
+              severity="danger"
+              [text]="true"
+              [rounded]="true"
+              ariaLabel="Delete {{ task.title }}"
+              (onClick)="confirmDelete(task)"
+            >
+              <ng-template #icon><app-icon name="delete" /></ng-template>
+            </p-button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5">
+            <div class="empty-state" data-testid="empty-state">
+              <app-icon name="inbox" class="empty-icon" />
+              @if (hasActiveFilter()) {
+                <p>No tasks match your filters.</p>
+                <p-button
+                  label="Clear filters"
+                  severity="secondary"
+                  [text]="true"
+                  (onClick)="clearFilters()"
+                />
+              } @else {
+                <p>No tasks yet. Create your first one to get started.</p>
+                <p-button label="New task" (onClick)="openCreate()">
+                  <ng-template #icon><app-icon name="add" /></ng-template>
+                </p-button>
+              }
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  }
+</section>
+
+<app-task-form
+  [visible]="drawerOpen()"
+  (visibleChange)="$event ? null : closeDrawer()"
+  [task]="editingTask()"
+  [saving]="saving()"
+  (save)="onSave($event)"
+/>
+
+<p-confirmdialog>
+  <ng-template #icon><app-icon name="warning" class="confirm-icon" /></ng-template>
+</p-confirmdialog>

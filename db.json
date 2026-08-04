@@ -1,0 +1,66 @@
+{
+  "tasks": [
+    {
+      "id": "1",
+      "title": "Draft Q3 architecture review",
+      "description": "Summarise the migration options and circulate before Friday.",
+      "status": "in-progress",
+      "priority": "high",
+      "dueDate": "2026-08-12"
+    },
+    {
+      "title": "Renew SSL certificates",
+      "description": "Staging and production both expire this month.",
+      "status": "todo",
+      "priority": "medium",
+      "dueDate": "2026-07-28",
+      "id": "2"
+    },
+    {
+      "id": "3",
+      "title": "Write onboarding guide",
+      "description": "Cover local setup, the mock API and the test suite.",
+      "status": "todo",
+      "priority": "medium",
+      "dueDate": "2026-08-20"
+    },
+    {
+      "title": "Fix flaky checkout test",
+      "description": "Fails roughly one run in five on CI.",
+      "status": "completed",
+      "priority": "medium",
+      "dueDate": "2026-07-16",
+      "id": "4"
+    },
+    {
+      "id": "5",
+      "title": "Upgrade build pipeline to Node 22",
+      "status": "in-progress",
+      "priority": "low",
+      "dueDate": "2026-09-01"
+    },
+    {
+      "id": "6",
+      "title": "Archive last year's release notes",
+      "description": "Move to the docs archive and update the index page.",
+      "status": "todo",
+      "priority": "low",
+      "dueDate": "2026-07-30"
+    },
+    {
+      "id": "7",
+      "title": "Prepare demo data for stakeholder review",
+      "status": "completed",
+      "priority": "high",
+      "dueDate": "2026-08-03"
+    },
+    {
+      "title": "make jira tickets",
+      "status": "todo",
+      "priority": "medium",
+      "dueDate": "2026-08-06",
+      "id": "R0e6mXZQOKk"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

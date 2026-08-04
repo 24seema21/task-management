@@ -1,0 +1,104 @@
+<p-drawer
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  position="left"
+  styleClass="task-drawer"
+  [header]="isEditing ? 'Edit task' : 'New task'"
+>
+  <form class="task-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="title">Title <span aria-hidden="true">*</span></label>
+      <input
+        id="title"
+        pInputText
+        formControlName="title"
+        autocomplete="off"
+        placeholder="What needs doing?"
+        [attr.aria-invalid]="showError('title')"
+        aria-describedby="title-error"
+      />
+      @if (showError('title')) {
+        <small id="title-error" class="error">
+          @if (form.controls.title.hasError('required')) {
+            Title is required.
+          } @else if (form.controls.title.hasError('minlength')) {
+            Title must be at least 3 characters.
+          }
+        </small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        pTextarea
+        formControlName="description"
+        rows="3"
+        placeholder="Optional details"
+      ></textarea>
+    </div>
+
+    <div class="field">
+      <label for="status">Status <span aria-hidden="true">*</span></label>
+      <p-select
+        inputId="status"
+        formControlName="status"
+        [options]="statusOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select a status"
+      />
+      @if (showError('status')) {
+        <small class="error">Status is required.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="priority">Priority <span aria-hidden="true">*</span></label>
+      <p-select
+        inputId="priority"
+        formControlName="priority"
+        [options]="priorityOptions"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="Select a priority"
+      />
+      @if (showError('priority')) {
+        <small class="error">Priority is required.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="dueDate">Due date <span aria-hidden="true">*</span></label>
+      <p-datepicker
+        inputId="dueDate"
+        formControlName="dueDate"
+        dateFormat="yy-mm-dd"
+        appendTo="body"
+        [minDate]="minDate()"
+        [showIcon]="true"
+        [readonlyInput]="true"
+      />
+      @if (showError('dueDate')) {
+        <small class="error">Due date is required.</small>
+      }
+    </div>
+
+    <div class="actions">
+      <p-button
+        type="button"
+        label="Cancel"
+        severity="secondary"
+        [text]="true"
+        (onClick)="close()"
+      />
+      <p-button
+        type="submit"
+        [label]="isEditing ? 'Save changes' : 'Create task'"
+        [loading]="saving()"
+        [disabled]="form.invalid || saving()"
+      />
+    </div>
+  </form>
+</p-drawer>
